@@ -313,8 +313,15 @@ static void tick(void) {
         /* an advertisement with the name and, in the same report for brevity, the Lorax service UUID */
         uint8_t e[64] = { 0x3E, 0, 0x02, 1, 0x04, 1 }; memcpy(e + 6, DEV_ADDR, 6);
         uint8_t ad[31]; int k = 0;
-        ad[k++] = 9; ad[k++] = 0x09; memcpy(ad + k, "Peak Pro", 8); k += 8;
-        ad[k++] = 17; ad[k++] = 0x07; uuid_le(SVC, ad + k); k += 16;
+        if (sim.adv_renamed) {
+            /* what a renamed Peak Pro sends (seen on a PS5): the owner's name and Puff Corp's company id (0x0C03) in the
+               manufacturer data, and no service UUID */
+            ad[k++] = 12; ad[k++] = 0x09; memcpy(ad + k, "DAB STATION", 11); k += 11;
+            ad[k++] = 5; ad[k++] = 0xFF; ad[k++] = 0x03; ad[k++] = 0x0C; ad[k++] = 0x01; ad[k++] = 0x02;
+        } else {
+            ad[k++] = 9; ad[k++] = 0x09; memcpy(ad + k, "Peak Pro", 8); k += 8;
+            ad[k++] = 17; ad[k++] = 0x07; uuid_le(SVC, ad + k); k += 16;
+        }
         e[12] = (uint8_t)k; memcpy(e + 13, ad, k); e[13 + k] = (uint8_t)-55; e[1] = (uint8_t)(12 + k);
         evt(e, 14 + k, 0); D.adv_next = vclock + 100;
         /* and a TV nobody wants */

@@ -6,6 +6,7 @@ typedef struct {
     /* knobs */
     double loss_evt, loss_acl;          /* chance each transfer to the host is lost */
     bool   in_range, pairable, no_controller, conn_exists_in_cs;
+    bool   adv_renamed;                 /* advertise as a renamed Peak Pro: its own name, the company id, no UUID */
     int    drop_conn_complete;          /* drop the next LE Connection Complete */
     /* device bond */
     bool   dev_bonded; uint8_t dev_ltk[16], dev_rand[8]; uint16_t dev_ediv;

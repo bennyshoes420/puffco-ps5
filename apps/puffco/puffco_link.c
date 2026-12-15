@@ -25,8 +25,9 @@ static bool has_word(const char *s, const char *w) {
     for (size_t n = strlen(w); *s; s++) if (!strncasecmp(s, w, n)) return true;
     return false;
 }
-/* the Puffco app lets you rename the device, and a renamed one advertises only its new name: extra names (one per line,
-   any part of the name, any case) can go in name.txt next to the app */
+/* the Puffco app lets you rename the device, and a renamed one advertises only its new name. puffco_match() finds it
+   by the company id; as a fallback, extra names (one per line, any part of the name, any case) can go in name.txt next
+   to the app */
 static char g_names[8][32]; static int g_nnames = -1;
 static void load_names(void) {
     if (g_nnames >= 0) return;
@@ -42,13 +43,18 @@ static void load_names(void) {
     }
     fclose(f);
 }
-static bool looks_like_puffco(const ble_adv_report_t *r) {
-    if (r->has_lorax_uuid) return true;
-    if (!r->has_name) return false;
-    if (has_word(r->name, "peak") || has_word(r->name, "puffco") || has_word(r->name, "proxy")) return true;
+/* What marks an advertisement as a Puffco, best first. A Peak Pro carries its maker's Bluetooth SIG company identifier
+   (0x0C03, "Puff Corp") in the manufacturer data of its advertisement whatever the owner named it, so that test needs
+   no setup. The Lorax service UUID and the names stay for a device that advertises without it. */
+#define PUFFCO_COMPANY_ID 0x0C03
+static const char *puffco_match(const ble_adv_report_t *r) {
+    if (r->has_company && r->company_id == PUFFCO_COMPANY_ID) return "Puff Corp's company id";
+    if (r->has_lorax_uuid) return "the Lorax service";
+    if (!r->has_name) return NULL;
+    if (has_word(r->name, "peak") || has_word(r->name, "puffco") || has_word(r->name, "proxy")) return "its name";
     load_names();
-    for (int i = 0; i < g_nnames; i++) if (has_word(r->name, g_names[i])) return true;
-    return false;
+    for (int i = 0; i < g_nnames; i++) if (has_word(r->name, g_names[i])) return "a name from the list";
+    return NULL;
 }
 
 /* every device one scan heard, for the log */
@@ -75,11 +81,12 @@ static bool scan(puffco_link_t *L, bdaddr_t *a, uint8_t *t) {
         int n = ble_scan_get_reports(&L->hci, r, BLE_MAX_ADV_REPORTS, 500);
         reports += n > 0 ? n : 0;
         for (int i = 0; i < n; i++) note_seen(seen, &nseen, &r[i]);
-        for (int i = 0; i < n && !found; i++)
-            if (looks_like_puffco(&r[i])) {
-                *a = r[i].addr; *t = r[i].addr_type; found = true;
-                LOG("found %s (rssi %d)\n", r[i].has_name ? r[i].name : "a Lorax device", r[i].rssi);
-            }
+        for (int i = 0; i < n && !found; i++) {
+            const char *why = puffco_match(&r[i]);
+            if (!why) continue;
+            *a = r[i].addr; *t = r[i].addr_type; found = true;
+            LOG("found a Puffco by %s: \"%s\" (rssi %d)\n", why, r[i].has_name ? r[i].name : "", r[i].rssi);
+        }
     }
     ble_scan_stop(&L->hci);
     LOG("scan: %d reports from %d devices\n", reports, nseen);

@@ -95,7 +95,7 @@ static int path_read(const char *path, uint8_t *out) {
     F("/p/bat/soc", D.bat) F("/p/bat/cap", 3000.0f) F("/p/app/htr/temp", D.temp) F("/p/app/htr/tcmd", D.tcmd)
     F("/p/app/thc/temp", D.ptemp) F("/p/app/thc/time", D.ptime)
     B("/p/bat/chg/stat", 0) B("/p/app/stat/id", D.state) B("/p/app/hcs", D.profile) B("/u/app/ui/stlm", D.stealth)
-    B("/p/app/ltrn/cmd", D.lantern)
+    B("/p/app/ltrn/cmd", D.lantern) B("/p/htr/chmt", 3) F("/p/app/odom/0/nc", 1234.0f)
     S("/u/sys/name", "Peak Pro Sim") S("/p/sys/fw/ver", "1.2.3") S("/p/app/thc/name", D.profile == 0 ? "Cloud" : "Sunset")
     if (!strcmp(path, "/u/app/ui/lbrt")) { memcpy(out, D.bright, 4); return 4; }
 #undef F

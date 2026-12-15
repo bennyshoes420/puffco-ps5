@@ -37,6 +37,9 @@ static void exercise(puffco_link_t *L) {
     CHECK((s.ok & (PF_BATTERY | PF_STATE | PF_TEMP | PF_PROFILE | PF_PROF_TEMP | PF_PROF_TIME | PF_BRIGHT | PF_PROF_NAME)) ==
           (PF_BATTERY | PF_STATE | PF_TEMP | PF_PROFILE | PF_PROF_TEMP | PF_PROF_TIME | PF_BRIGHT | PF_PROF_NAME), "fields 0x%x", s.ok);
     CHECK(s.battery > 81 && s.battery < 82, "battery %.1f", s.battery);
+    CHECK((s.ok & (PF_CHAMBER | PF_DABS)) == (PF_CHAMBER | PF_DABS), "chamber/dabs fields 0x%x", s.ok);
+    CHECK(s.chamber == 3, "chamber %d", s.chamber);
+    CHECK(s.dabs == 1234, "dabs %u", s.dabs);
     CHECK((int)(c_to_f(s.prof_temp_c) + 0.5f) == 485, "profile temp %.1f F", c_to_f(s.prof_temp_c));
     CHECK(!strcmp(s.prof_name, "Cloud"), "profile name '%s'", s.prof_name);
     CHECK(s.state == PUFFCO_ST_IDLE, "state %d", s.state);

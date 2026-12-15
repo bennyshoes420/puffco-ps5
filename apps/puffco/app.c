@@ -95,6 +95,8 @@ static void publish(const puffco_state_t *s) {
         if (s->ok & PF_PROF_NAME) memcpy(o->prof_name, s->prof_name, sizeof o->prof_name);
         if (s->ok & PF_STEALTH) o->stealth = s->stealth;
         if (s->ok & PF_BRIGHT) memcpy(o->bright, s->bright, 4);
+        if (s->ok & PF_CHAMBER) o->chamber = s->chamber;
+        if (s->ok & PF_DABS) o->dabs = s->dabs;
         o->ok |= s->ok);
 }
 
@@ -149,7 +151,7 @@ static void *ble_thread(void *arg) {
     L.status = on_status;
     if (freopen("/data/fruitbasket/apps/puffco/bt.log", "a", stderr)) {   // the Bluetooth steps, for diagnosis
         setvbuf(stderr, NULL, _IOLBF, 0);
-        fprintf(stderr, "---- Puffco 1.0.2 Bluetooth log\n");
+        fprintf(stderr, "---- Puffco 1.0.3 Bluetooth log\n");
     }
     load_bond();
     if (L.bond.valid) retry_at = phone_now();                       // reconnect to the paired Puffco on start
@@ -269,10 +271,28 @@ void app_tick(double now) {
     else snprintf(b, sizeof b, "--");
     phone_text(6, b);
     phone_text(9, (ok & PF_STATE) ? state_text(s.st.state) : "--");
-    temp_text(b, sizeof b, s.st.temp_c, ok & PF_TEMP); phone_text(0, b);
     bool heating = (ok & PF_STATE) && (s.st.state == PUFFCO_ST_PREHEAT || s.st.state == PUFFCO_ST_ACTIVE);
-    temp_text(b, sizeof b, heating ? s.st.target_c : s.st.prof_temp_c, heating ? (ok & PF_TARGET) : (ok & PF_PROF_TEMP));
-    phone_text(1, b);
+    temp_text(b, sizeof b, s.st.temp_c, ok & PF_TEMP);
+    if (heating && (ok & PF_TEMP) && (ok & PF_TARGET) && s.st.target_c > 1) {   // "412°F of 485°F" while heating
+        char t[24]; temp_text(t, sizeof t, s.st.target_c, true);
+        size_t n = strlen(b); snprintf(b + n, sizeof b - n, " of %s", t);
+    }
+    phone_text(0, b);
+    {   // Device tab, Usage: "1,234 dabs, 3D chamber"
+        char d[24] = "", c[24] = "";
+        if (ok & PF_DABS) {
+            unsigned x = s.st.dabs;
+            if (x >= 1000) snprintf(d, sizeof d, "%u,%03u dab%s", x / 1000, x % 1000, "s");
+            else snprintf(d, sizeof d, "%u dab%s", x, x == 1 ? "" : "s");
+        }
+        if (ok & PF_CHAMBER) {
+            static const char *cn[] = { "no chamber", "standard chamber", "3DXL chamber", "3D chamber", "Proxy", "Proxy" };
+            snprintf(c, sizeof c, "%s", s.st.chamber < 6 ? cn[s.st.chamber] : "chamber ?");
+        }
+        if (d[0] && c[0]) snprintf(b, sizeof b, "%s, %s", d, c);
+        else snprintf(b, sizeof b, "%s", d[0] ? d : c[0] ? c : "--");
+        phone_text(1, b);
+    }
     if (ok & PF_PROFILE) {
         char t[16] = "", d[16] = "";
         if (ok & PF_PROF_TEMP) snprintf(t, sizeof t, ", %.0f°F", c_to_f(s.st.prof_temp_c));

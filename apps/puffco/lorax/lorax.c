@@ -182,6 +182,24 @@ static float battery_pct(const uint8_t *b, uint16_t n) {
     } else v = n >= 2 ? (float)(b[0] | b[1] << 8) : b[0];
     return v >= 0 && v <= 100.5f ? (v > 100 ? 100 : v) : -1;
 }
+/* lifetime dabs: float32 or u32, as firmwares send it */
+static int read_dabs(lorax_t *l, uint32_t *out) {
+    static const char *paths[] = { PATH_DABS, PATH_DABS_ALT };
+    int last = -EIO;
+    for (int k = 0; k < 2; k++) {
+        uint8_t b[12] = { 0 }; uint16_t n = 0;
+        int r = lorax_read(l, paths[k], b, sizeof b, &n);
+        if (r == -ENOTCONN) return r;
+        if (r != 0 || n < 2) { last = r ? r : -EINVAL; continue; }
+        if (n >= 4) {
+            float f; uint32_t u; memcpy(&f, b, 4); memcpy(&u, b, 4);
+            if (f == f && f >= 1.0f && f < 5e6f) { *out = (uint32_t)(f + 0.5f); return 0; }
+            if (u < 5000000) { *out = u; return 0; }
+        } else { *out = b[0] | b[1] << 8; return 0; }
+        last = -EINVAL;
+    }
+    return last;
+}
 static int read_battery(lorax_t *l, float *out) {
     static const char *paths[] = { PATH_BATTERY, PATH_BATTERY_CAP };
     int last = -EIO;
@@ -215,6 +233,8 @@ int puffco_read_state(lorax_t *l, puffco_state_t *s, bool full) {
         TRY(PF_PROF_TIME, lorax_read_f32(l, PATH_PROFILE_TIME, &s->prof_time_s));
         TRY(PF_PROF_NAME, lorax_read_str(l, PATH_PROFILE_NAME, s->prof_name, sizeof s->prof_name));
         TRY(PF_STEALTH, lorax_read_u8(l, PATH_STEALTH, &s->stealth));
+        TRY(PF_CHAMBER, lorax_read_u8(l, PATH_CHAMBER, &s->chamber));
+        TRY(PF_DABS, read_dabs(l, &s->dabs));
         uint8_t b[4]; uint16_t n = 0;
         int r = lorax_read(l, PATH_BRIGHTNESS, b, 4, &n);
         if (r == 0 && n == 4) { memcpy(s->bright, b, 4); ok |= PF_BRIGHT; } else if (r == -ENOTCONN) return r;

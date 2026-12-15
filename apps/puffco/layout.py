@@ -7,7 +7,7 @@ Values set by app.c (only from app_tick, on the main thread):
   INT(2), INT(4), INT(5), INT(6)  1 while connected. Copies, because a value may have at most 32 bindings on the
          screen and a grayable cell binds its int about 4 times: Puffco tab -> 2, Profiles -> 4, connection -> 5,
          lights -> 6. app.c sets them together.
-  TEXT(0) heater "412°F"   TEXT(1) target "485°F"   TEXT(2) device name   TEXT(3) unused (the card's, short)
+  TEXT(0) heater "412°F" (while heating "412°F of 485°F")   TEXT(1) usage "1,234 dabs, 3D chamber"   TEXT(2) device name   TEXT(3) unused (the card's, short)
   TEXT(4) time left in the cycle "0:42 est."   TEXT(5) status   TEXT(6) battery "81% charging"
   TEXT(7) lights "Brightness 78%, stealth on"   TEXT(8) profile "Cloud, 485°F, 0:45"   TEXT(9) state "Heating up"
 """
@@ -22,7 +22,7 @@ TAB_ICONS = [('Puffco', 'home'), ('Device', 'info'), ('Profiles', 'sparkle'), ('
 ON, ON_PROF, ON_CONN, ON_LIGHTS = (INT(2), 1), (INT(4), 1), (INT(5), 1), (INT(6), 1)
 OFF = (INT(2), 0)
 
-app = App(name='Puffco', slug='puffco', glyph='APP_ICON_AI_ASSISTANT_SMALL', version='1.0.2', author='puffco-ps5',
+app = App(name='Puffco', slug='puffco', glyph='APP_ICON_AI_ASSISTANT_SMALL', version='1.0.3', author='puffco-ps5',
           description="Control a Puffco Peak Pro over the PS5's own Bluetooth",
           about=dict(by='puffco-ps5', links=[], note='Bluetooth: PS5 controller 0, Lorax protocol. Made with FruitBasket SDK'),
           **look.app_args(tabs=len(TABS)))
@@ -61,7 +61,7 @@ def device():
     bar = panel('PAN_Batt', [meter('METER_Batt', 864 - 2 * pt(15), 16, binding=bind_meter(INT(0), INT(1)))],
                 LP(h=pt(20), m=(pt(15), pt(6), pt(15), 0)))
     heat = look.group('Heat', [
-        info('ROW_Target', 'Target', bind_text(TEXT(1))),
+        info('ROW_Usage', 'Usage', bind_text(TEXT(1))),
         info('ROW_Profile', 'Profile', bind_text(TEXT(8)), sep=False)])
     return stack('STACK_Device', [look.section('SEC_Dev', 'Your Puffco'), dev, bar,
                                   look.section('SEC_DHeat', 'Heat'), heat], LP(), padding=0)

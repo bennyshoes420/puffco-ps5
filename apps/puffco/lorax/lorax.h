@@ -48,7 +48,8 @@
 
 #define PATH_DEVICE_NAME   "/u/sys/name"
 #define PATH_FW_VER        "/p/sys/fw/ver"
-#define PATH_BATTERY       "/p/bat/cap"         /* float32, percent */
+#define PATH_BATTERY       "/p/bat/soc"         /* state of charge: float32 percent (or 0..1, or an int on some firmware) */
+#define PATH_BATTERY_CAP   "/p/bat/cap"         /* capacity, NOT a percent on a Peak Pro (reads about 3000) */
 #define PATH_CHARGE_STATE  "/p/bat/chg/stat"    /* u8: 0 bulk, 1 top-up, 2 full, 3 temp stop, 4 done */
 #define PATH_STATE         "/p/app/stat/id"     /* u8, PUFFCO_ST_* */
 #define PATH_MODE_CMD      "/p/app/mc"          /* u8, PUFFCO_MC_* */
@@ -58,6 +59,7 @@
 #define PATH_PROFILE_TIME  "/p/app/thc/time"    /* float32 s */
 #define PATH_HEATER_TEMP   "/p/app/htr/temp"    /* float32 C (*) */
 #define PATH_HEATER_TARGET "/p/app/htr/tcmd"    /* float32 C (*) */
+#define PATH_HEATER_TTAG   "/p/app/htr/ttag"    /* float32 C: the session target, where tcmd is missing */
 #define PATH_LANTERN_CMD   "/p/app/ltrn/cmd"    /* u8 1 / 0 */
 #define PATH_BRIGHTNESS    "/u/app/ui/lbrt"     /* 4 x u8: base, mid, glass, logo */
 #define PATH_STEALTH       "/u/app/ui/stlm"     /* u8 */

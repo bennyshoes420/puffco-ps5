@@ -45,7 +45,8 @@ make -C apps/puffco test     # the Bluetooth stack against a simulated controlle
 - **FruitBasket** and its SDK: [hadobedo / Nicks_Works](https://github.com/hadobedo/FruitBasket), GPLv3.
   If you like this, [support them on Ko-fi](https://ko-fi.com/nicksworks).
 - **Puffco Lorax protocol** details: [PuffcoBLE](https://github.com/Fr0st3h/PuffcoBLE) by Fr0st3h, and
-  puffco-peak-control by magikh0e.
+  puffco-peak-control by magikh0e. Battery and target paths cross-checked against
+  [puffsn0w / puff-studio](https://github.com/SoyMilkIsOk/puff-studio) and [puffco-py](https://github.com/SoyMilkIsOk/puffco-py) by SoyMilkIsOk.
 - **PS5 Bluetooth controller layout**: GhostTooth's published notes.
 - **PS5 payload SDK**: [ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk).
 

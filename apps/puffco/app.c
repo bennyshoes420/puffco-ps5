@@ -149,7 +149,7 @@ static void *ble_thread(void *arg) {
     L.status = on_status;
     if (freopen("/data/fruitbasket/apps/puffco/bt.log", "a", stderr)) {   // the Bluetooth steps, for diagnosis
         setvbuf(stderr, NULL, _IOLBF, 0);
-        fprintf(stderr, "---- Puffco 1.0.1 Bluetooth log\n");
+        fprintf(stderr, "---- Puffco 1.0.2 Bluetooth log\n");
     }
     load_bond();
     if (L.bond.valid) retry_at = phone_now();                       // reconnect to the paired Puffco on start

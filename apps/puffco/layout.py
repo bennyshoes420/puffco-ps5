@@ -22,7 +22,7 @@ TAB_ICONS = [('Puffco', 'home'), ('Device', 'info'), ('Profiles', 'sparkle'), ('
 ON, ON_PROF, ON_CONN, ON_LIGHTS = (INT(2), 1), (INT(4), 1), (INT(5), 1), (INT(6), 1)
 OFF = (INT(2), 0)
 
-app = App(name='Puffco', slug='puffco', glyph='APP_ICON_AI_ASSISTANT_SMALL', version='1.0.1', author='puffco-ps5',
+app = App(name='Puffco', slug='puffco', glyph='APP_ICON_AI_ASSISTANT_SMALL', version='1.0.2', author='puffco-ps5',
           description="Control a Puffco Peak Pro over the PS5's own Bluetooth",
           about=dict(by='puffco-ps5', links=[], note='Bluetooth: PS5 controller 0, Lorax protocol. Made with FruitBasket SDK'),
           **look.app_args(tabs=len(TABS)))

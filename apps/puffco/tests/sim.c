@@ -92,7 +92,7 @@ static int path_read(const char *path, uint8_t *out) {
 #define F(p, v) if (!strcmp(path, p)) { float _f = (v); memcpy(out, &_f, 4); return 4; }
 #define B(p, v) if (!strcmp(path, p)) { out[0] = (v); return 1; }
 #define S(p, v) if (!strcmp(path, p)) { strcpy((char *)out, v); return (int)strlen(v); }
-    F("/p/bat/cap", D.bat) F("/p/app/htr/temp", D.temp) F("/p/app/htr/tcmd", D.tcmd)
+    F("/p/bat/soc", D.bat) F("/p/bat/cap", 3000.0f) F("/p/app/htr/temp", D.temp) F("/p/app/htr/tcmd", D.tcmd)
     F("/p/app/thc/temp", D.ptemp) F("/p/app/thc/time", D.ptime)
     B("/p/bat/chg/stat", 0) B("/p/app/stat/id", D.state) B("/p/app/hcs", D.profile) B("/u/app/ui/stlm", D.stealth)
     B("/p/app/ltrn/cmd", D.lantern)

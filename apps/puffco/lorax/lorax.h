@@ -48,7 +48,8 @@
 
 #define PATH_DEVICE_NAME   "/u/sys/name"
 #define PATH_FW_VER        "/p/sys/fw/ver"
-#define PATH_BATTERY       "/p/bat/cap"         /* float32, percent */
+#define PATH_BATTERY       "/p/bat/soc"         /* state of charge: float32 percent (or 0..1, or an int on some firmware) */
+#define PATH_BATTERY_CAP   "/p/bat/cap"         /* capacity, NOT a percent on a Peak Pro (reads about 3000) */
 #define PATH_CHARGE_STATE  "/p/bat/chg/stat"    /* u8: 0 bulk, 1 top-up, 2 full, 3 temp stop, 4 done */
 #define PATH_STATE         "/p/app/stat/id"     /* u8, PUFFCO_ST_* */
 #define PATH_MODE_CMD      "/p/app/mc"          /* u8, PUFFCO_MC_* */
@@ -58,6 +59,10 @@
 #define PATH_PROFILE_TIME  "/p/app/thc/time"    /* float32 s */
 #define PATH_HEATER_TEMP   "/p/app/htr/temp"    /* float32 C (*) */
 #define PATH_HEATER_TARGET "/p/app/htr/tcmd"    /* float32 C (*) */
+#define PATH_HEATER_TTAG   "/p/app/htr/ttag"    /* float32 C: the session target, where tcmd is missing */
+#define PATH_CHAMBER       "/p/htr/chmt"        /* u8: 0 none, 1 standard, 2 3DXL, 3 3D, 4/5 Proxy */
+#define PATH_DABS          "/p/app/odom/0/nc"   /* lifetime dabs: float32 or u32 */
+#define PATH_DABS_ALT      "/p/app/info/dtot"   /* u32, where the odometer is missing */
 #define PATH_LANTERN_CMD   "/p/app/ltrn/cmd"    /* u8 1 / 0 */
 #define PATH_BRIGHTNESS    "/u/app/ui/lbrt"     /* 4 x u8: base, mid, glass, logo */
 #define PATH_STEALTH       "/u/app/ui/stlm"     /* u8 */
@@ -73,11 +78,13 @@ typedef struct {
 
 /* what a poll read; each field's bit in .ok says it came back */
 enum { PF_BATTERY = 1, PF_CHARGE = 2, PF_STATE = 4, PF_TEMP = 8, PF_TARGET = 16, PF_PROFILE = 32, PF_PROF_TEMP = 64,
-       PF_PROF_TIME = 128, PF_STEALTH = 256, PF_BRIGHT = 512, PF_PROF_NAME = 1024 };
+       PF_PROF_TIME = 128, PF_STEALTH = 256, PF_BRIGHT = 512, PF_PROF_NAME = 1024, PF_CHAMBER = 2048,
+       PF_DABS = 4096 };
 typedef struct {
     unsigned ok;
     float    battery, temp_c, target_c, prof_temp_c, prof_time_s;
-    uint8_t  charge, state, profile, stealth, bright[4];
+    uint8_t  charge, state, profile, stealth, bright[4], chamber;
+    uint32_t dabs;
     char     prof_name[32];
 } puffco_state_t;
 

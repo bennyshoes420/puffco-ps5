@@ -167,21 +167,74 @@ int lorax_read_str(lorax_t *l, const char *path, char *out, int max) {
 int lorax_write_u8(lorax_t *l, const char *path, uint8_t v) { return lorax_write(l, path, &v, 1, 3); }
 
 /* ---- the device ---- */
+/* A battery percentage from 4 raw bytes, the way firmwares send it: float32 percent, float32 0..1, or an int32 percent
+   (x1, x10 or x100). -1 if none of those gives 0..100. */
+static float battery_pct(const uint8_t *b, uint16_t n) {
+    if (n == 0) return -1;
+    float v = -1;
+    if (n >= 4) {
+        float f; int32_t i; memcpy(&f, b, 4); memcpy(&i, b, 4);
+        if (f == f && f != 0 && (f > 1e-6f || f < -1e-6f) && f > -1e6f && f < 1e6f) v = (f > 0 && f <= 1.0f) ? f * 100 : f;
+        else if (f == 0) v = 0;
+        else if (i >= 0 && i <= 100) v = i;
+        else if (i > 100 && i <= 1000) v = i / 10.0f;
+        else if (i > 1000 && i <= 10000) v = i / 100.0f;
+    } else v = n >= 2 ? (float)(b[0] | b[1] << 8) : b[0];
+    return v >= 0 && v <= 100.5f ? (v > 100 ? 100 : v) : -1;
+}
+/* lifetime dabs: float32 or u32, as firmwares send it */
+static int read_dabs(lorax_t *l, uint32_t *out) {
+    static const char *paths[] = { PATH_DABS, PATH_DABS_ALT };
+    int last = -EIO;
+    for (int k = 0; k < 2; k++) {
+        uint8_t b[12] = { 0 }; uint16_t n = 0;
+        int r = lorax_read(l, paths[k], b, sizeof b, &n);
+        if (r == -ENOTCONN) return r;
+        if (r != 0 || n < 2) { last = r ? r : -EINVAL; continue; }
+        if (n >= 4) {
+            float f; uint32_t u; memcpy(&f, b, 4); memcpy(&u, b, 4);
+            if (f == f && f >= 1.0f && f < 5e6f) { *out = (uint32_t)(f + 0.5f); return 0; }
+            if (u < 5000000) { *out = u; return 0; }
+        } else { *out = b[0] | b[1] << 8; return 0; }
+        last = -EINVAL;
+    }
+    return last;
+}
+static int read_battery(lorax_t *l, float *out) {
+    static const char *paths[] = { PATH_BATTERY, PATH_BATTERY_CAP };
+    int last = -EIO;
+    for (int k = 0; k < 2; k++) {
+        uint8_t b[4] = { 0 }; uint16_t n = 0;
+        int r = lorax_read(l, paths[k], b, 4, &n);
+        if (r == -ENOTCONN) return r;
+        if (r != 0) { last = r; continue; }
+        float v = battery_pct(b, n);
+        static int logged;
+        if (logged < 4) { logged++; fprintf(stderr, "[lorax] battery %s: %u bytes %02x %02x %02x %02x -> %.1f\n", paths[k], n, b[0], b[1], b[2], b[3], v); }
+        if (v >= 0) { *out = v; return 0; }
+        last = -EINVAL;
+    }
+    return last;
+}
 int puffco_read_state(lorax_t *l, puffco_state_t *s, bool full) {
     unsigned ok = 0; int last = 0;
 #define TRY(bit, call) do { int _r = (call); if (_r == 0) ok |= (bit); else { last = _r; if (_r == -ENOTCONN) return _r; } } while (0)
     TRY(PF_STATE, lorax_read_u8(l, PATH_STATE, &s->state));
     TRY(PF_TEMP, lorax_read_f32(l, PATH_HEATER_TEMP, &s->temp_c));
     if (full || s->state == PUFFCO_ST_PREHEAT || s->state == PUFFCO_ST_ACTIVE)
-        TRY(PF_TARGET, lorax_read_f32(l, PATH_HEATER_TARGET, &s->target_c));
+        { int _t = lorax_read_f32(l, PATH_HEATER_TARGET, &s->target_c);
+          if (_t != 0 && _t != -ENOTCONN) _t = lorax_read_f32(l, PATH_HEATER_TTAG, &s->target_c);
+          TRY(PF_TARGET, _t); }
     if (full) {
-        TRY(PF_BATTERY, lorax_read_f32(l, PATH_BATTERY, &s->battery));
+        TRY(PF_BATTERY, read_battery(l, &s->battery));
         TRY(PF_CHARGE, lorax_read_u8(l, PATH_CHARGE_STATE, &s->charge));
         TRY(PF_PROFILE, lorax_read_u8(l, PATH_PROFILE, &s->profile));
         TRY(PF_PROF_TEMP, lorax_read_f32(l, PATH_PROFILE_TEMP, &s->prof_temp_c));
         TRY(PF_PROF_TIME, lorax_read_f32(l, PATH_PROFILE_TIME, &s->prof_time_s));
         TRY(PF_PROF_NAME, lorax_read_str(l, PATH_PROFILE_NAME, s->prof_name, sizeof s->prof_name));
         TRY(PF_STEALTH, lorax_read_u8(l, PATH_STEALTH, &s->stealth));
+        TRY(PF_CHAMBER, lorax_read_u8(l, PATH_CHAMBER, &s->chamber));
+        TRY(PF_DABS, read_dabs(l, &s->dabs));
         uint8_t b[4]; uint16_t n = 0;
         int r = lorax_read(l, PATH_BRIGHTNESS, b, 4, &n);
         if (r == 0 && n == 4) { memcpy(s->bright, b, 4); ok |= PF_BRIGHT; } else if (r == -ENOTCONN) return r;

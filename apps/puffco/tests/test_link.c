@@ -37,6 +37,9 @@ static void exercise(puffco_link_t *L) {
     CHECK((s.ok & (PF_BATTERY | PF_STATE | PF_TEMP | PF_PROFILE | PF_PROF_TEMP | PF_PROF_TIME | PF_BRIGHT | PF_PROF_NAME)) ==
           (PF_BATTERY | PF_STATE | PF_TEMP | PF_PROFILE | PF_PROF_TEMP | PF_PROF_TIME | PF_BRIGHT | PF_PROF_NAME), "fields 0x%x", s.ok);
     CHECK(s.battery > 81 && s.battery < 82, "battery %.1f", s.battery);
+    CHECK((s.ok & (PF_CHAMBER | PF_DABS)) == (PF_CHAMBER | PF_DABS), "chamber/dabs fields 0x%x", s.ok);
+    CHECK(s.chamber == 3, "chamber %d", s.chamber);
+    CHECK(s.dabs == 1234, "dabs %u", s.dabs);
     CHECK((int)(c_to_f(s.prof_temp_c) + 0.5f) == 485, "profile temp %.1f F", c_to_f(s.prof_temp_c));
     CHECK(!strcmp(s.prof_name, "Cloud"), "profile name '%s'", s.prof_name);
     CHECK(s.state == PUFFCO_ST_IDLE, "state %d", s.state);
@@ -149,6 +152,16 @@ static void scenario_power_off(puffco_link_t *L) {
     CHECK(r == PL_E_CONNECT, "out of range: %d", r);
 }
 
+static void scenario_renamed(puffco_link_t *L) {
+    printf("a renamed Puffco (its own name, no Lorax UUID in the advertisement): found by the company id\n");
+    sim_defaults(); sim.dev_bonded = false; sim.adv_renamed = true; fresh(L, false);
+    int r = pl_connect(L);
+    CHECK(r == PL_OK, "connect %d (%s)", r, pl_error_text(r));
+    if (r) return;
+    CHECK(L->bond.valid && L->bond.keys.have_ltk, "bond with LTK");
+    pl_disconnect(L);
+}
+
 static void lossy_runs(puffco_link_t *L, double loss, int runs) {
     int ok = 0, ok_cmds = 0, pair_ok = 0;
     printf("%d runs, %.0f%% of events and ACL taken: ", runs, loss * 100);
@@ -188,6 +201,7 @@ int main(void) {
     scenario_refuses_pairing(&L);
     scenario_first_pairing(&L);
     scenario_power_off(&L);
+    scenario_renamed(&L);
     lossy_runs(&L, 0.20, 40);
     lossy_runs(&L, 0.35, 40);
     printf(failures ? "\n%d CHECKS FAILED\n" : "\nall link tests passed\n", failures);

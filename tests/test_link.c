@@ -241,9 +241,9 @@ static void lossy_runs(puffco_link_t *L, double loss, int runs) {
 
 /* a renamed Puffco: found by its Lorax service, by its address range, and not when it shows neither */
 static void scenario_renamed(puffco_link_t *L) {
-    printf("renamed Puffco (\"Sam's rig\"): Lorax service / Puffco address / neither\n");
+    printf("renamed Puffco (\"My rig\"): Lorax service / Puffco address / neither\n");
     for (int k = 0; k < 3; k++) {
-        sim_defaults(); sim.dev_bonded = false; sim.adv_name = "Sam's rig"; sim.adv_no_uuid = k > 0; sim.puffco_oui = k == 1;
+        sim_defaults(); sim.dev_bonded = false; sim.adv_name = "My rig"; sim.adv_no_uuid = k > 0; sim.puffco_oui = k == 1;
         fresh(L, false);
         int r = pl_connect(L);
         if (k < 2) CHECK(r == PL_OK, "renamed case %d: connect %d (%s)", k, r, pl_error_text(r));

@@ -988,7 +988,7 @@ static int event_page(int ev) {
 }
 // Start is held for a moment before it heats: the hidden copy of Home under the app's pages keeps its focus on the
 // Start card, and the game sends that card's Cross along with whatever was really pressed (PS5 log, 2026-12-16: every
-// list row, Stop and Disconnect came as Start + the real event, so the Puffco heated while Sam moved through the menus).
+// list row, Stop and Disconnect came as Start + the real event, so the Puffco heated while moving through the menus).
 // Another event within START_HOLD_S means the Start was that echo: it is dropped (not LOOK_NOP: Home's first focus,
 // the heat screen, now does nothing, so that is the echo a real Start comes with).
 // A press shows on the phone at once ("Stopping..."): the Puffco's answer can take a moment over Bluetooth
@@ -1032,7 +1032,7 @@ void app_event(int ev) {
     if (ev == PHONE_EV_HIDDEN) { g_shown = 0; return; }
     bool left = PHONE_EV_IS_LEFT(ev); int base = left ? ev & ~PHONE_EV_LEFT : ev, dir = left ? -1 : 1;
     // Home stays loaded under the other pages and its focused button still takes Cross there: Cross on a Profiles row
-    // also sent Start (PS5 test, 2026-12-16: the Puffco heated while Sam moved through the menus). A page's events count
+    // also sent Start (PS5 test, 2026-12-16: the Puffco heated while moving through the menus). A page's events count
     // only while that page is on screen.
     int want = event_page(base);
     if (want >= 0 && want != g_page) { phone_log("event %d ignored: its page %d isn't on screen (page %d)", ev, want, g_page); return; }

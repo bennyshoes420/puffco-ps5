@@ -3,7 +3,7 @@
 # Copyright (C) 2026 bennyshoes420 (Vice City Vapor: https://github.com/bennyshoes420/vice-city-vapor)
 """Draws the Peak Pro for Home's idle screen: art/peak.png (the device on transparency, 256 x 256) and
 art/peak_light.png (where its lights are: the glass and the light ring at the base's foot, for dial.c to light in the
-heat profile's colour). Outline traced off the Peak Pro picture in the Puffco app (Sam's screen recording): a tall
+heat profile's colour). Outline traced off the Peak Pro picture in the Puffco app (a screen recording): a tall
 cone of glass, the chamber cap on the left, the base swept on a diagonal. Run it after changes; both PNGs are
 committed (art/peak_h.py turns them into build/peak.h)."""
 import os

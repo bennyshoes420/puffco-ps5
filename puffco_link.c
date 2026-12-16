@@ -51,7 +51,7 @@ static void load_names(void) {
     }
     fclose(f);
 }
-/* Puffco's Bluetooth company id in its adverts' manufacturer data (Sam's Peak Pro "INDIANA GLOWS": 0x0c03, PS5 scan
+/* Puffco's Bluetooth company id in its adverts' manufacturer data (a Peak Pro "INDIANA GLOWS": 0x0c03, PS5 scan
    2026-12-16): it stays whatever the Puffco is named */
 #define PUFFCO_COMPANY 0x0c03
 static bool looks_like_puffco(const ble_adv_report_t *r) {
